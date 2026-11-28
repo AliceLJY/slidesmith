@@ -16,8 +16,11 @@ import { convert } from '../lib/converter.mjs';
 
 // --- Parse args ---
 const args = process.argv.slice(2);
+// only what comes before "--" can be an option; after it, -v or -h is a file name
+const dd = args.indexOf('--');
+const optionArgs = dd === -1 ? args : args.slice(0, dd);
 
-if (args.includes('--help') || args.includes('-h') || args.length === 0) {
+if (optionArgs.includes('--help') || optionArgs.includes('-h') || args.length === 0) {
   console.log(`
   SlideSmith - Forge editable PowerPoint from HTML
 
@@ -60,7 +63,7 @@ if (args.includes('--help') || args.includes('-h') || args.length === 0) {
   process.exit(0);
 }
 
-if (args.includes('--version') || args.includes('-v')) {
+if (optionArgs.includes('--version') || optionArgs.includes('-v')) {
   const { createRequire } = await import('module');
   const require = createRequire(import.meta.url);
   const pkg = require('../package.json');

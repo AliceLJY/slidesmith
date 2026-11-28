@@ -120,6 +120,15 @@ test('giving the output flag twice is an error', opts, async () => {
   assert.equal(r.call, null);
 });
 
+test('-v and -h after "--" are file names, not the version or help flags', opts, async () => {
+  for (const name of ['-v', '-h']) {
+    const r = await run(['-q', '--', name]);
+    assert.equal(r.code, 0, r.stderr);
+    assert.ok(r.call, `convert was not called for ${name}: ${r.stdout}`);
+    assert.equal(r.call.input, name);
+  }
+});
+
 test('"--" ends option parsing so file names may start with a dash', opts, async () => {
   const r = await run(['-q', '--', '-draft.html', '-final.pptx']);
   assert.equal(r.code, 0, r.stderr);
