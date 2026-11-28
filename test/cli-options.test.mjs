@@ -11,7 +11,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import module from 'node:module';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -56,7 +56,7 @@ let work;
 let preloadUrl;
 
 before(async () => {
-  work = await mkdtemp(path.join(tmpdir(), 'slidesmith-cli-'));
+  work = await realpath(await mkdtemp(path.join(tmpdir(), 'slidesmith-cli-')));  // macOS: /var -> /private/var
   const preloadPath = path.join(work, 'stub-converter-preload.mjs');
   await writeFile(preloadPath, PRELOAD);
   preloadUrl = pathToFileURL(preloadPath).href;
